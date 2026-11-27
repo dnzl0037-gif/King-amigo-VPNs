@@ -4,7 +4,7 @@ Android application built with Kotlin, Jetpack Compose, Material 3, Firebase Fir
 
 ## Project Setup & Requirements
 
-- **JDK**: 17
+- **JDK**: 21
 - **Gradle**: `9.3.1` (invoke `gradle` directly or via `gradle/actions/setup-gradle@v4` in CI; no `gradlew` binary is committed)
 - **Android SDK**: `compileSdk = 36`, `targetSdk = 36`, `minSdk = 24`
 - **Firebase Project**: `gen-lang-client-0678927405`
