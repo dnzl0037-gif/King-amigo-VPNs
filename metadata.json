@@ -1,0 +1,6 @@
+{
+  "name": "King Amigo VPNs",
+  "description": "Mobile-first VPN configuration sharing, format detection, decoding, and download platform.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

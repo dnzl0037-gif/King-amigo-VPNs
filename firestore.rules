@@ -1,0 +1,522 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwnerEmail() {
+      return isSignedIn() &&
+             request.auth.token.email == 'dnzl0037@gmail.com' &&
+             request.auth.token.email_verified == true;
+    }
+
+    function adminRolePath(uid) {
+      return /databases/$(database)/documents/admin_roles/$(uid);
+    }
+
+    function isModeratorOrAdmin() {
+      return isSignedIn() &&
+             exists(adminRolePath(request.auth.uid)) &&
+             get(adminRolePath(request.auth.uid)).data.role in ['SUPER_ADMIN', 'ADMIN', 'MODERATOR'];
+    }
+
+    function isAdmin() {
+      return isSignedIn() &&
+             exists(adminRolePath(request.auth.uid)) &&
+             get(adminRolePath(request.auth.uid)).data.role in ['SUPER_ADMIN', 'ADMIN'];
+    }
+
+    function isSuperAdmin() {
+      return isSignedIn() &&
+             exists(adminRolePath(request.auth.uid)) &&
+             get(adminRolePath(request.auth.uid)).data.role == 'SUPER_ADMIN';
+    }
+
+    function isUserSuspendedOrRestricted() {
+      let userPath = /databases/$(database)/documents/users/$(request.auth.uid);
+      return exists(userPath) && (
+        get(userPath).data.suspended == true ||
+        get(userPath).data.uploadRestricted == true
+      );
+    }
+
+    function isValidUser(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+             data.email is string && data.email.size() >= 3 && data.email.size() <= 150 &&
+             (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 500)) &&
+             data.suspended is bool &&
+             data.uploadRestricted is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAdminRole(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.email is string && data.email.size() >= 3 && data.email.size() <= 150 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+             data.role in ['SUPER_ADMIN', 'ADMIN', 'MODERATOR'] &&
+             data.grantedBy is string && data.grantedBy.size() >= 1 && data.grantedBy.size() <= 128 &&
+             (!('inviteId' in data) || isValidId(data.inviteId)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidInvitation(data) {
+      return data.targetEmail is string && data.targetEmail.size() >= 3 && data.targetEmail.size() <= 150 &&
+             data.role in ['ADMIN', 'MODERATOR'] &&
+             data.invitedBy is string && data.invitedBy.size() >= 1 && data.invitedBy.size() <= 128 &&
+             data.invitedByName is string && data.invitedByName.size() >= 1 && data.invitedByName.size() <= 80 &&
+             data.status in ['PENDING', 'ACCEPTED', 'REVOKED'] &&
+             (!('acceptedByUid' in data) || (data.acceptedByUid is string && data.acceptedByUid.size() >= 1 && data.acceptedByUid.size() <= 128)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidConfiguration(data) {
+      return data.uploaderId is string && data.uploaderId.size() >= 1 && data.uploaderId.size() <= 128 &&
+             data.uploaderName is string && data.uploaderName.size() >= 1 && data.uploaderName.size() <= 80 &&
+             data.title is string && data.title.size() >= 3 && data.title.size() <= 120 &&
+             data.description is string && data.description.size() <= 1000 &&
+             data.country is string && data.country.size() >= 1 && data.country.size() <= 60 &&
+             data.networkProvider is string && data.networkProvider.size() >= 1 && data.networkProvider.size() <= 60 &&
+             data.vpnApp is string && data.vpnApp.size() >= 1 && data.vpnApp.size() <= 60 &&
+             data.protocol is string && data.protocol.size() >= 1 && data.protocol.size() <= 40 &&
+             data.deviceCompatibility is string && data.deviceCompatibility.size() >= 1 && data.deviceCompatibility.size() <= 80 &&
+             data.submissionMode in ['FILE', 'TEXT'] &&
+             data.formatType in ['EXTENSION', 'URI_SCHEME', 'UNKNOWN'] &&
+             data.formatIdentifier is string && data.formatIdentifier.size() >= 1 && data.formatIdentifier.size() <= 60 &&
+             (!('originalFileName' in data) || (data.originalFileName is string && data.originalFileName.size() <= 180)) &&
+             data.fileSizeBytes is int && data.fileSizeBytes >= 0 && data.fileSizeBytes <= 524288 &&
+             data.sha256Hash is string && data.sha256Hash.size() == 64 &&
+             (!('instructions' in data) || (data.instructions is string && data.instructions.size() <= 1500)) &&
+             data.status in ['PENDING', 'APPROVED', 'CHANGES_REQUESTED', 'REJECTED', 'REMOVED'] &&
+             data.verified is bool &&
+             (!('moderationNote' in data) || (data.moderationNote is string && data.moderationNote.size() <= 500)) &&
+             data.downloadCount is int && data.downloadCount >= 0 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidPayload(data) {
+      return data.uploaderId is string && data.uploaderId.size() >= 1 && data.uploaderId.size() <= 128 &&
+             data.submissionMode in ['FILE', 'TEXT'] &&
+             (!('originalFileName' in data) || (data.originalFileName is string && data.originalFileName.size() <= 180)) &&
+             (!('mimeType' in data) || (data.mimeType is string && data.mimeType.size() <= 100)) &&
+             (!('rawText' in data) || (data.rawText is string && data.rawText.size() <= 200000)) &&
+             (!('rawBytesBase64' in data) || (data.rawBytesBase64 is string && data.rawBytesBase64.size() <= 720000)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidFormatEntry(data) {
+      return data.formatType in ['EXTENSION', 'URI_SCHEME'] &&
+             data.identifier is string && data.identifier.size() >= 1 && data.identifier.size() <= 60 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+             data.family is string && data.family.size() >= 1 && data.family.size() <= 60 &&
+             data.protocol is string && data.protocol.size() >= 1 && data.protocol.size() <= 60 &&
+             data.description is string && data.description.size() <= 400 &&
+             data.acceptsFile is bool &&
+             data.acceptsText is bool &&
+             data.enabled is bool &&
+             (!('documentation' in data) || (data.documentation is string && data.documentation.size() <= 800)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidStringList(val, maxLen) {
+      return val is list && val.size() <= maxLen && (val.size() == 0 || val[0] is string);
+    }
+
+    function isValidPlatformSettings(data) {
+      return data.siteName is string && data.siteName.size() >= 1 && data.siteName.size() <= 80 &&
+             data.siteDescription is string && data.siteDescription.size() <= 500 &&
+             data.maxUploadKb is int && data.maxUploadKb >= 16 && data.maxUploadKb <= 512 &&
+             data.publicDownloadsEnabled is bool &&
+             data.requireApproval is bool &&
+             data.maintenanceMode is bool &&
+             isValidStringList(data.countries, 100) &&
+             isValidStringList(data.networkProviders, 300) &&
+             isValidStringList(data.vpnApplications, 100) &&
+             isValidStringList(data.protocols, 50) &&
+             isValidStringList(data.supportedDevices, 30) &&
+             data.supportEmail is string && data.supportEmail.size() <= 150 &&
+             data.telegramUrl is string && data.telegramUrl.size() <= 250 &&
+             data.whatsappUrl is string && data.whatsappUrl.size() <= 250 &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAnnouncement(data) {
+      return data.title is string && data.title.size() >= 2 && data.title.size() <= 120 &&
+             data.body is string && data.body.size() >= 2 && data.body.size() <= 1000 &&
+             data.severity in ['INFO', 'WARNING', 'CRITICAL'] &&
+             data.active is bool &&
+             data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128 &&
+             data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 80 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidReport(data) {
+      return data.configId is string && isValidId(data.configId) &&
+             data.configTitle is string && data.configTitle.size() >= 1 && data.configTitle.size() <= 120 &&
+             data.reporterId is string && data.reporterId.size() >= 1 && data.reporterId.size() <= 128 &&
+             data.reason is string && data.reason.size() >= 2 && data.reason.size() <= 80 &&
+             data.details is string && data.details.size() <= 1000 &&
+             data.status in ['OPEN', 'RESOLVED', 'DISMISSED'] &&
+             (!('resolutionNote' in data) || (data.resolutionNote is string && data.resolutionNote.size() <= 500)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidNotification(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.message is string && data.message.size() >= 1 && data.message.size() <= 500 &&
+             data.type is string && data.type.size() >= 1 && data.type.size() <= 40 &&
+             (!('relatedConfigId' in data) || isValidId(data.relatedConfigId)) &&
+             data.read is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidDownload(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.configId is string && isValidId(data.configId) &&
+             data.configTitle is string && data.configTitle.size() >= 1 && data.configTitle.size() <= 120 &&
+             data.formatIdentifier is string && data.formatIdentifier.size() >= 1 && data.formatIdentifier.size() <= 60 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidActivityLog(data) {
+      return data.actorId is string && data.actorId.size() >= 1 && data.actorId.size() <= 128 &&
+             data.actorName is string && data.actorName.size() >= 1 && data.actorName.size() <= 80 &&
+             data.action is string && data.action.size() >= 1 && data.action.size() <= 80 &&
+             data.targetType is string && data.targetType.size() >= 1 && data.targetType.size() <= 60 &&
+             data.targetId is string && data.targetId.size() >= 1 && data.targetId.size() <= 128 &&
+             data.details is string && data.details.size() <= 500 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       incoming().userId == userId &&
+                       incoming().suspended == false &&
+                       incoming().uploadRestricted == false &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'email', 'suspended', 'uploadRestricted', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'email', 'photoUrl', 'suspended', 'uploadRestricted', 'createdAt', 'updatedAt']) &&
+                       isValidUser(incoming());
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       isValidUser(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         (request.auth.uid == userId && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoUrl', 'updatedAt'])) ||
+                         (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['suspended', 'uploadRestricted', 'updatedAt']))
+                       );
+      allow delete: if isAdmin() && isValidId(userId) && userId != request.auth.uid;
+    }
+
+    match /system_config/admin_bootstrap {
+      allow get: if isSignedIn();
+      allow list: if false;
+      allow create: if isOwnerEmail() &&
+                       !exists(/databases/$(database)/documents/system_config/admin_bootstrap) &&
+                       incoming().initialized == true &&
+                       incoming().superAdminUid == request.auth.uid &&
+                       incoming().ownerEmail == 'dnzl0037@gmail.com' &&
+                       incoming().initializedAt is timestamp &&
+                       incoming().initializedAt <= request.time &&
+                       incoming().keys().hasAll(['initialized', 'superAdminUid', 'ownerEmail', 'initializedAt']) &&
+                       incoming().keys().hasOnly(['initialized', 'superAdminUid', 'ownerEmail', 'initializedAt']);
+      allow update, delete: if false;
+    }
+
+    match /admin_roles/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       incoming().userId == userId &&
+                       isValidAdminRole(incoming()) &&
+                       incoming().keys().hasAll(['userId', 'email', 'displayName', 'role', 'grantedBy', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'email', 'displayName', 'role', 'grantedBy', 'inviteId', 'createdAt', 'updatedAt']) &&
+                       (
+                         (
+                           !exists(/databases/$(database)/documents/system_config/admin_bootstrap) &&
+                           isOwnerEmail() &&
+                           request.auth.uid == userId &&
+                           incoming().role == 'SUPER_ADMIN' &&
+                           existsAfter(/databases/$(database)/documents/system_config/admin_bootstrap)
+                         ) ||
+                         isSuperAdmin() ||
+                         (
+                           request.auth.uid == userId &&
+                           'inviteId' in incoming() &&
+                           request.auth.token.email_verified == true &&
+                           exists(/databases/$(database)/documents/admin_invitations/$(incoming().inviteId)) &&
+                           get(/databases/$(database)/documents/admin_invitations/$(incoming().inviteId)).data.status == 'PENDING' &&
+                           get(/databases/$(database)/documents/admin_invitations/$(incoming().inviteId)).data.targetEmail == request.auth.token.email &&
+                           get(/databases/$(database)/documents/admin_invitations/$(incoming().inviteId)).data.role == incoming().role &&
+                           getAfter(/databases/$(database)/documents/admin_invitations/$(incoming().inviteId)).data.status == 'ACCEPTED'
+                         )
+                       );
+      allow update: if isSuperAdmin() &&
+                       isValidId(userId) &&
+                       isValidAdminRole(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['role', 'displayName', 'grantedBy', 'updatedAt']);
+      allow delete: if isSuperAdmin() && isValidId(userId) && userId != request.auth.uid;
+    }
+
+    match /admin_invitations/{inviteId} {
+      allow get: if isSignedIn() && isValidId(inviteId) && (isAdmin() || (request.auth.token.email_verified == true && existing().targetEmail == request.auth.token.email));
+      allow list: if isSignedIn() && (isAdmin() || (request.auth.token.email_verified == true && resource.data.targetEmail == request.auth.token.email));
+      allow create: if isAdmin() &&
+                       isValidId(inviteId) &&
+                       incoming().invitedBy == request.auth.uid &&
+                       incoming().status == 'PENDING' &&
+                       isValidInvitation(incoming()) &&
+                       incoming().keys().hasAll(['targetEmail', 'role', 'invitedBy', 'invitedByName', 'status', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['targetEmail', 'role', 'invitedBy', 'invitedByName', 'status', 'acceptedByUid', 'createdAt', 'updatedAt']);
+      allow update: if isSignedIn() &&
+                       isValidId(inviteId) &&
+                       isValidInvitation(incoming()) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().targetEmail == existing().targetEmail &&
+                       incoming().role == existing().role &&
+                       incoming().invitedBy == existing().invitedBy &&
+                       (
+                         (isAdmin() && incoming().status == 'REVOKED' && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])) ||
+                         (existing().status == 'PENDING' && incoming().status == 'ACCEPTED' && incoming().acceptedByUid == request.auth.uid && request.auth.token.email_verified == true && existing().targetEmail == request.auth.token.email && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'acceptedByUid', 'updatedAt']))
+                       );
+      allow delete: if isAdmin() && isValidId(inviteId);
+    }
+
+    match /configurations/{configId} {
+      allow get: if isSignedIn() && isValidId(configId) && (existing().status == 'APPROVED' || existing().uploaderId == request.auth.uid || isModeratorOrAdmin());
+      allow list: if isSignedIn() && (resource.data.status == 'APPROVED' || resource.data.uploaderId == request.auth.uid || isModeratorOrAdmin());
+      allow create: if isSignedIn() &&
+                       isValidId(configId) &&
+                       isValidConfiguration(incoming()) &&
+                       incoming().uploaderId == request.auth.uid &&
+                       incoming().status == 'PENDING' &&
+                       incoming().verified == false &&
+                       incoming().downloadCount == 0 &&
+                       !isUserSuspendedOrRestricted() &&
+                       incoming().keys().hasAll([
+                         'uploaderId', 'uploaderName', 'title', 'description', 'country', 'networkProvider',
+                         'vpnApp', 'protocol', 'deviceCompatibility', 'submissionMode', 'formatType',
+                         'formatIdentifier', 'fileSizeBytes', 'sha256Hash', 'status', 'verified',
+                         'downloadCount', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'uploaderId', 'uploaderName', 'title', 'description', 'country', 'networkProvider',
+                         'vpnApp', 'protocol', 'deviceCompatibility', 'submissionMode', 'formatType',
+                         'formatIdentifier', 'originalFileName', 'fileSizeBytes', 'sha256Hash', 'instructions',
+                         'status', 'verified', 'moderationNote', 'downloadCount', 'createdAt', 'updatedAt'
+                       ]);
+      allow update: if isSignedIn() &&
+                       isValidId(configId) &&
+                       isValidConfiguration(incoming()) &&
+                       incoming().uploaderId == existing().uploaderId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         (
+                           isModeratorOrAdmin() &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'title', 'description', 'country', 'networkProvider', 'vpnApp', 'protocol',
+                             'deviceCompatibility', 'formatType', 'formatIdentifier', 'instructions',
+                             'status', 'verified', 'moderationNote', 'updatedAt'
+                           ])
+                         ) ||
+                         (
+                           existing().uploaderId == request.auth.uid &&
+                           existing().status in ['PENDING', 'CHANGES_REQUESTED'] &&
+                           incoming().status == 'PENDING' &&
+                           incoming().verified == existing().verified &&
+                           incoming().downloadCount == existing().downloadCount &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'title', 'description', 'country', 'networkProvider', 'vpnApp', 'protocol',
+                             'deviceCompatibility', 'formatType', 'formatIdentifier', 'instructions',
+                             'status', 'updatedAt'
+                           ])
+                         ) ||
+                         (
+                           existing().status == 'APPROVED' &&
+                           incoming().downloadCount == existing().downloadCount + 1 &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['downloadCount', 'updatedAt'])
+                         )
+                       );
+      allow delete: if isSignedIn() && isValidId(configId) && (existing().uploaderId == request.auth.uid || isModeratorOrAdmin());
+    }
+
+    match /configuration_payloads/{configId} {
+      allow get: if isSignedIn() &&
+                    isValidId(configId) &&
+                    (
+                      existing().uploaderId == request.auth.uid ||
+                      isModeratorOrAdmin() ||
+                      (
+                        exists(/databases/$(database)/documents/configurations/$(configId)) &&
+                        get(/databases/$(database)/documents/configurations/$(configId)).data.status == 'APPROVED'
+                      )
+                    );
+      allow list: if false;
+      allow create: if isSignedIn() &&
+                       isValidId(configId) &&
+                       incoming().uploaderId == request.auth.uid &&
+                       !isUserSuspendedOrRestricted() &&
+                       isValidPayload(incoming()) &&
+                       incoming().keys().hasAll(['uploaderId', 'submissionMode', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['uploaderId', 'submissionMode', 'originalFileName', 'mimeType', 'rawText', 'rawBytesBase64', 'createdAt', 'updatedAt']);
+      allow update: if isSignedIn() &&
+                       isValidId(configId) &&
+                       isValidPayload(incoming()) &&
+                       incoming().uploaderId == existing().uploaderId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         isModeratorOrAdmin() ||
+                         (
+                           existing().uploaderId == request.auth.uid &&
+                           exists(/databases/$(database)/documents/configurations/$(configId)) &&
+                           get(/databases/$(database)/documents/configurations/$(configId)).data.status in ['PENDING', 'CHANGES_REQUESTED'] &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['submissionMode', 'originalFileName', 'mimeType', 'rawText', 'rawBytesBase64', 'updatedAt'])
+                         )
+                       );
+      allow delete: if isSignedIn() && isValidId(configId) && (existing().uploaderId == request.auth.uid || isModeratorOrAdmin());
+    }
+
+    match /format_registry/{formatId} {
+      allow get, list: if isSignedIn();
+      allow create: if isAdmin() &&
+                       isValidId(formatId) &&
+                       isValidFormatEntry(incoming()) &&
+                       incoming().keys().hasAll(['formatType', 'identifier', 'displayName', 'family', 'protocol', 'description', 'acceptsFile', 'acceptsText', 'enabled', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['formatType', 'identifier', 'displayName', 'family', 'protocol', 'description', 'acceptsFile', 'acceptsText', 'enabled', 'documentation', 'createdAt', 'updatedAt']);
+      allow update: if isAdmin() &&
+                       isValidId(formatId) &&
+                       isValidFormatEntry(incoming()) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['formatType', 'identifier', 'displayName', 'family', 'protocol', 'description', 'acceptsFile', 'acceptsText', 'enabled', 'documentation', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(formatId);
+    }
+
+    match /platform_settings/{settingId} {
+      allow get: if isSignedIn() && settingId == 'global';
+      allow list: if false;
+      allow create, update: if isAdmin() &&
+                               settingId == 'global' &&
+                               isValidPlatformSettings(incoming()) &&
+                               incoming().keys().hasAll(['siteName', 'siteDescription', 'maxUploadKb', 'publicDownloadsEnabled', 'requireApproval', 'maintenanceMode', 'countries', 'networkProviders', 'vpnApplications', 'protocols', 'supportedDevices', 'supportEmail', 'telegramUrl', 'whatsappUrl', 'updatedAt']) &&
+                               incoming().keys().hasOnly(['siteName', 'siteDescription', 'maxUploadKb', 'publicDownloadsEnabled', 'requireApproval', 'maintenanceMode', 'countries', 'networkProviders', 'vpnApplications', 'protocols', 'supportedDevices', 'supportEmail', 'telegramUrl', 'whatsappUrl', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    match /announcements/{announcementId} {
+      allow get, list: if isSignedIn();
+      allow create: if isModeratorOrAdmin() &&
+                       isValidId(announcementId) &&
+                       incoming().authorId == request.auth.uid &&
+                       isValidAnnouncement(incoming()) &&
+                       incoming().keys().hasAll(['title', 'body', 'severity', 'active', 'authorId', 'authorName', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['title', 'body', 'severity', 'active', 'authorId', 'authorName', 'createdAt', 'updatedAt']);
+      allow update: if isModeratorOrAdmin() &&
+                       isValidId(announcementId) &&
+                       isValidAnnouncement(incoming()) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().authorId == existing().authorId &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['title', 'body', 'severity', 'active', 'updatedAt']);
+      allow delete: if isModeratorOrAdmin() && isValidId(announcementId);
+    }
+
+    match /reports/{reportId} {
+      allow get: if isSignedIn() && isValidId(reportId) && (existing().reporterId == request.auth.uid || isModeratorOrAdmin());
+      allow list: if isSignedIn() && (resource.data.reporterId == request.auth.uid || isModeratorOrAdmin());
+      allow create: if isSignedIn() &&
+                       isValidId(reportId) &&
+                       incoming().reporterId == request.auth.uid &&
+                       incoming().status == 'OPEN' &&
+                       isValidReport(incoming()) &&
+                       incoming().keys().hasAll(['configId', 'configTitle', 'reporterId', 'reason', 'details', 'status', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['configId', 'configTitle', 'reporterId', 'reason', 'details', 'status', 'resolutionNote', 'createdAt', 'updatedAt']) &&
+                       exists(/databases/$(database)/documents/configurations/$(incoming().configId));
+      allow update: if isModeratorOrAdmin() &&
+                       isValidId(reportId) &&
+                       isValidReport(incoming()) &&
+                       incoming().reporterId == existing().reporterId &&
+                       incoming().configId == existing().configId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['status', 'resolutionNote', 'updatedAt']);
+      allow delete: if isModeratorOrAdmin() && isValidId(reportId);
+    }
+
+    match /notifications/{notificationId} {
+      allow get: if isSignedIn() && isValidId(notificationId) && existing().userId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() &&
+                       isValidId(notificationId) &&
+                       (incoming().userId == request.auth.uid || isModeratorOrAdmin()) &&
+                       isValidNotification(incoming()) &&
+                       incoming().keys().hasAll(['userId', 'title', 'message', 'type', 'read', 'createdAt']) &&
+                       incoming().keys().hasOnly(['userId', 'title', 'message', 'type', 'relatedConfigId', 'read', 'createdAt']);
+      allow update: if isSignedIn() &&
+                       isValidId(notificationId) &&
+                       existing().userId == request.auth.uid &&
+                       isValidNotification(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['read']);
+      allow delete: if isSignedIn() && isValidId(notificationId) && (existing().userId == request.auth.uid || isModeratorOrAdmin());
+    }
+
+    match /downloads/{downloadId} {
+      allow get: if isSignedIn() && isValidId(downloadId) && (existing().userId == request.auth.uid || isModeratorOrAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isModeratorOrAdmin());
+      allow create: if isSignedIn() &&
+                       isValidId(downloadId) &&
+                       incoming().userId == request.auth.uid &&
+                       isValidDownload(incoming()) &&
+                       incoming().keys().hasAll(['userId', 'configId', 'configTitle', 'formatIdentifier', 'createdAt']) &&
+                       incoming().keys().hasOnly(['userId', 'configId', 'configTitle', 'formatIdentifier', 'createdAt']) &&
+                       exists(/databases/$(database)/documents/configurations/$(incoming().configId)) &&
+                       get(/databases/$(database)/documents/configurations/$(incoming().configId)).data.status == 'APPROVED';
+      allow update: if false;
+      allow delete: if isSignedIn() && isValidId(downloadId) && (existing().userId == request.auth.uid || isModeratorOrAdmin());
+    }
+
+    match /activity_logs/{logId} {
+      allow get, list: if isAdmin();
+      allow create: if isModeratorOrAdmin() &&
+                       isValidId(logId) &&
+                       incoming().actorId == request.auth.uid &&
+                       isValidActivityLog(incoming()) &&
+                       incoming().keys().hasAll(['actorId', 'actorName', 'action', 'targetType', 'targetId', 'details', 'createdAt']) &&
+                       incoming().keys().hasOnly(['actorId', 'actorName', 'action', 'targetType', 'targetId', 'details', 'createdAt']);
+      allow update, delete: if false;
+    }
+  }
+}

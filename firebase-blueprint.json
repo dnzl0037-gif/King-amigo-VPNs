@@ -1,0 +1,288 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile and moderation flags",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "photoUrl": { "type": "string" },
+        "suspended": { "type": "boolean" },
+        "uploadRestricted": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Set via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Set via FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "displayName", "email", "suspended", "uploadRestricted", "createdAt", "updatedAt"]
+    },
+    "AdminBootstrap": {
+      "title": "AdminBootstrap",
+      "description": "One-time atomic super-administrator initialization record",
+      "type": "object",
+      "properties": {
+        "initialized": { "type": "boolean" },
+        "superAdminUid": { "type": "string" },
+        "ownerEmail": { "type": "string" },
+        "initializedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["initialized", "superAdminUid", "ownerEmail", "initializedAt"]
+    },
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "Server-enforced administrator and moderator role assignments",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "role": { "type": "string", "enum": ["SUPER_ADMIN", "ADMIN", "MODERATOR"] },
+        "grantedBy": { "type": "string" },
+        "inviteId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "email", "displayName", "role", "grantedBy", "createdAt", "updatedAt"]
+    },
+    "AdminInvitation": {
+      "title": "AdminInvitation",
+      "description": "Admin or moderator invitation scoped to verified email",
+      "type": "object",
+      "properties": {
+        "targetEmail": { "type": "string" },
+        "role": { "type": "string", "enum": ["ADMIN", "MODERATOR"] },
+        "invitedBy": { "type": "string" },
+        "invitedByName": { "type": "string" },
+        "status": { "type": "string", "enum": ["PENDING", "ACCEPTED", "REVOKED"] },
+        "acceptedByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["targetEmail", "role", "invitedBy", "invitedByName", "status", "createdAt", "updatedAt"]
+    },
+    "VpnConfiguration": {
+      "title": "VpnConfiguration",
+      "description": "VPN configuration metadata and moderation workflow record",
+      "type": "object",
+      "properties": {
+        "uploaderId": { "type": "string" },
+        "uploaderName": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "country": { "type": "string" },
+        "networkProvider": { "type": "string" },
+        "vpnApp": { "type": "string" },
+        "protocol": { "type": "string" },
+        "deviceCompatibility": { "type": "string" },
+        "submissionMode": { "type": "string", "enum": ["FILE", "TEXT"] },
+        "formatType": { "type": "string", "enum": ["EXTENSION", "URI_SCHEME", "UNKNOWN"] },
+        "formatIdentifier": { "type": "string" },
+        "originalFileName": { "type": "string" },
+        "fileSizeBytes": { "type": "integer" },
+        "sha256Hash": { "type": "string" },
+        "instructions": { "type": "string" },
+        "status": { "type": "string", "enum": ["PENDING", "APPROVED", "CHANGES_REQUESTED", "REJECTED", "REMOVED"] },
+        "verified": { "type": "boolean" },
+        "moderationNote": { "type": "string" },
+        "downloadCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uploaderId", "uploaderName", "title", "description", "country", "networkProvider",
+        "vpnApp", "protocol", "deviceCompatibility", "submissionMode", "formatType",
+        "formatIdentifier", "fileSizeBytes", "sha256Hash", "status", "verified",
+        "downloadCount", "createdAt", "updatedAt"
+      ]
+    },
+    "ConfigurationPayload": {
+      "title": "ConfigurationPayload",
+      "description": "Exact unmodified file bytes (Base64) or raw URI/text payload gated by approval status",
+      "type": "object",
+      "properties": {
+        "uploaderId": { "type": "string" },
+        "submissionMode": { "type": "string", "enum": ["FILE", "TEXT"] },
+        "originalFileName": { "type": "string" },
+        "mimeType": { "type": "string" },
+        "rawText": { "type": "string" },
+        "rawBytesBase64": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uploaderId", "submissionMode", "createdAt", "updatedAt"]
+    },
+    "FormatRegistryEntry": {
+      "title": "FormatRegistryEntry",
+      "description": "Dynamic admin-managed file extension or URI scheme format entry",
+      "type": "object",
+      "properties": {
+        "formatType": { "type": "string", "enum": ["EXTENSION", "URI_SCHEME"] },
+        "identifier": { "type": "string" },
+        "displayName": { "type": "string" },
+        "family": { "type": "string" },
+        "protocol": { "type": "string" },
+        "description": { "type": "string" },
+        "acceptsFile": { "type": "boolean" },
+        "acceptsText": { "type": "boolean" },
+        "enabled": { "type": "boolean" },
+        "documentation": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["formatType", "identifier", "displayName", "family", "protocol", "description", "acceptsFile", "acceptsText", "enabled", "createdAt", "updatedAt"]
+    },
+    "PlatformSettings": {
+      "title": "PlatformSettings",
+      "description": "Global platform configuration, markets, apps, protocols, devices, and limits",
+      "type": "object",
+      "properties": {
+        "siteName": { "type": "string" },
+        "siteDescription": { "type": "string" },
+        "maxUploadKb": { "type": "integer" },
+        "publicDownloadsEnabled": { "type": "boolean" },
+        "requireApproval": { "type": "boolean" },
+        "maintenanceMode": { "type": "boolean" },
+        "countries": { "type": "array" },
+        "networkProviders": { "type": "array" },
+        "vpnApplications": { "type": "array" },
+        "protocols": { "type": "array" },
+        "supportedDevices": { "type": "array" },
+        "supportEmail": { "type": "string" },
+        "telegramUrl": { "type": "string" },
+        "whatsappUrl": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["siteName", "siteDescription", "maxUploadKb", "publicDownloadsEnabled", "requireApproval", "maintenanceMode", "countries", "networkProviders", "vpnApplications", "protocols", "supportedDevices", "supportEmail", "telegramUrl", "whatsappUrl", "updatedAt"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Administrator announcements displayed on homepage and notifications",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "severity": { "type": "string", "enum": ["INFO", "WARNING", "CRITICAL"] },
+        "active": { "type": "boolean" },
+        "authorId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "body", "severity", "active", "authorId", "authorName", "createdAt", "updatedAt"]
+    },
+    "ConfigReport": {
+      "title": "ConfigReport",
+      "description": "User abuse or broken-file report for a configuration",
+      "type": "object",
+      "properties": {
+        "configId": { "type": "string" },
+        "configTitle": { "type": "string" },
+        "reporterId": { "type": "string" },
+        "reason": { "type": "string" },
+        "details": { "type": "string" },
+        "status": { "type": "string", "enum": ["OPEN", "RESOLVED", "DISMISSED"] },
+        "resolutionNote": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["configId", "configTitle", "reporterId", "reason", "details", "status", "createdAt", "updatedAt"]
+    },
+    "UserNotification": {
+      "title": "UserNotification",
+      "description": "In-app notification for moderation updates and reports",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "type": { "type": "string" },
+        "relatedConfigId": { "type": "string" },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "message", "type", "read", "createdAt"]
+    },
+    "DownloadEvent": {
+      "title": "DownloadEvent",
+      "description": "User download history log entry",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "configId": { "type": "string" },
+        "configTitle": { "type": "string" },
+        "formatIdentifier": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "configId", "configTitle", "formatIdentifier", "createdAt"]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "Immutable administrative audit trail entry",
+      "type": "object",
+      "properties": {
+        "actorId": { "type": "string" },
+        "actorName": { "type": "string" },
+        "action": { "type": "string" },
+        "targetType": { "type": "string" },
+        "targetId": { "type": "string" },
+        "details": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorId", "actorName", "action", "targetType", "targetId", "details", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profiles scoped to owner and admins"
+    },
+    "/system_config/admin_bootstrap": {
+      "schema": { "$ref": "#/entities/AdminBootstrap" },
+      "description": "Single immutable bootstrap document preventing repeated admin initialization"
+    },
+    "/admin_roles/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRole" },
+      "description": "Role-based access control records for Super Admin, Admin, and Moderator"
+    },
+    "/admin_invitations/{inviteId}": {
+      "schema": { "$ref": "#/entities/AdminInvitation" },
+      "description": "Email-bound invitations for adding new admins or moderators"
+    },
+    "/configurations/{configId}": {
+      "schema": { "$ref": "#/entities/VpnConfiguration" },
+      "description": "VPN configuration metadata and moderation status"
+    },
+    "/configuration_payloads/{configId}": {
+      "schema": { "$ref": "#/entities/ConfigurationPayload" },
+      "description": "Unmodified file bytes (Base64) or text link payload protected until approval"
+    },
+    "/format_registry/{formatId}": {
+      "schema": { "$ref": "#/entities/FormatRegistryEntry" },
+      "description": "Admin-managed extensions and URI schemes extending the built-in registry"
+    },
+    "/platform_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/PlatformSettings" },
+      "description": "Global platform settings and market/app/protocol lists"
+    },
+    "/announcements/{announcementId}": {
+      "schema": { "$ref": "#/entities/Announcement" },
+      "description": "Administrator announcements"
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/ConfigReport" },
+      "description": "Configuration abuse and broken-link reports"
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/UserNotification" },
+      "description": "Per-user moderation and report notifications"
+    },
+    "/downloads/{downloadId}": {
+      "schema": { "$ref": "#/entities/DownloadEvent" },
+      "description": "Per-user download history records"
+    },
+    "/activity_logs/{logId}": {
+      "schema": { "$ref": "#/entities/ActivityLog" },
+      "description": "Immutable admin audit log"
+    }
+  }
+}

@@ -1,0 +1,637 @@
+KING AMIGO VPNS — ULTIMATE MASTER BUILD PROMPT
+Existing website: https://king-amigo-vpnsdownload.lovable.app/
+
+PROJECT GOAL
+Upgrade the existing KING AMIGO VPNS project into a complete, secure, production-ready VPN configuration sharing, uploading, decoding/inspection, and downloading platform. This is an upgrade to an existing project, not permission to discard it and generate an unrelated template.
+
+CRITICAL FIRST INSTRUCTION — AUDIT, UPDATE, THEN BUILD
+Before creating, changing, or generating application features, inspect the ENTIRE existing project and its current repository structure.
+
+Do this in this exact order:
+1. Inspect all existing source files, package manifests, lockfiles, build scripts, environment variable references, routing, components, styles, database integrations, Supabase configuration, and deployment settings.
+2. Identify the framework, framework version, runtime version, package manager, build command, output directory, and hosting assumptions.
+3. Identify broken imports, missing files, incompatible dependencies, invalid scripts, incorrect casing in import paths, TypeScript errors, lint errors, missing environment variables, and any features that only work in the builder preview.
+4. Check whether the project can build from a clean GitHub checkout without relying on hidden builder state, local files, preview-only services, or undeclared environment variables.
+5. Create a written implementation and repair plan based on the audit.
+6. Fix the existing project foundation and build configuration BEFORE implementing new features.
+7. Keep package.json and the selected lockfile consistent. Do not mix package managers or regenerate lockfiles unnecessarily.
+8. Use portable relative imports, correct file-name casing, declared dependencies, reproducible scripts, and documented environment variables.
+9. Ensure all required source files, assets, migrations, configuration files, and setup instructions are included in the repository.
+10. Run the production build and tests after each major implementation stage. Fix all errors before proceeding.
+
+GITHUB BUILD REQUIREMENT — NON-NEGOTIABLE
+The final project MUST build successfully from a fresh GitHub clone.
+
+Do not claim completion because the application works only in Lovable preview.
+
+Before finishing:
+- Run the exact production build command from a clean install.
+- Run TypeScript checks where applicable.
+- Run linting and tests where configured.
+- Verify that the build output directory is correct.
+- Verify all routes load after deployment, including direct navigation and page refresh.
+- Verify environment variables are documented and no secrets are committed.
+- Verify the project does not depend on local-only files or builder-specific runtime features.
+- Verify imports work on case-sensitive Linux build environments.
+- Verify the lockfile matches package.json.
+- Provide the exact GitHub build and deployment instructions.
+- If the builder cannot run a clean GitHub build itself, clearly identify the remaining checks and do not falsely report them as passed.
+- Do not leave unresolved build errors, broken imports, placeholder modules, TODO implementations, or nonfunctional buttons.
+
+Do not start a large feature rebuild until the audit and foundation repairs are complete. Preserve existing working features and branding wherever practical. Do not overwrite or remove working data.
+
+1. PRODUCT AND BRAND
+Name: KING AMIGO VPNS
+Purpose: A mobile-first platform for users to discover, upload, submit, inspect, share, and download VPN configuration files and text-based VPN links.
+
+Initial markets:
+- Zimbabwe: Econet, NetOne, Telecel
+- South Africa: Vodacom, MTN, Cell C, Telkom, Rain
+Allow administrators to add more countries and network providers.
+
+2. DESIGN AND USER EXPERIENCE
+Create a polished, distinctive, professional interface, not a generic AI-generated template.
+Requirements:
+- Retain and improve the existing KING AMIGO VPNS identity.
+- Professional dark-first theme with accessible contrast.
+- Consistent typography, spacing, icons, cards, and buttons.
+- Responsive Android, iPhone, tablet, and desktop layouts.
+- Fast loading on mobile networks.
+- Clear loading, success, empty, and error states.
+- Accessible labels and keyboard navigation.
+- Subtle purposeful motion only.
+- No excessive gradients, clutter, fake reviews, fake statistics, placeholder content, or decorative controls that do nothing.
+
+3. NAVIGATION AND HOMEPAGE
+Navigation:
+- Home
+- Configurations
+- VPN Applications
+- Upload
+- About
+- Contact
+- Admin
+
+Homepage:
+- KING AMIGO VPNS title and concise description.
+- Search configurations.
+- Browse configurations.
+- Upload a configuration.
+- Browse by country, network, VPN application, protocol, device, file extension, or URI scheme.
+- Display only real backend statistics. Never fabricate counts.
+- Display recent approved configurations and administrator announcements.
+
+4. COMPREHENSIVE FILE AND CONFIGURATION FORMAT SUPPORT
+
+The platform must support both:
+A. Actual files uploaded from a user's device.
+B. Text-based VPN configuration links pasted into a text area or uploaded in a text document.
+
+Important distinction: filename extensions and URI schemes are different format types. Maintain separate registries for file extensions and URI schemes. Do not treat a URI scheme as a file extension.
+
+A. Traditional file extensions:
+- .ovpn
+- .conf
+- .json
+- .txt
+- .vpn
+- .zip
+
+B. Additional file extensions from HABIBI DECODEZ format list:
+
+EHI:
+- .ehi
+- .ehil
+
+HC:
+- .hc
+
+NPVT:
+- .npvt
+- .npvtsub
+- .npv4
+
+DARK:
+- .dark
+
+SSC:
+- .ssc
+
+EV2RAY:
+- .v2
+
+HTTP TWEAK:
+- .ht
+
+SIP:
+- .sip
+
+HAT:
+- .hat
+
+NETMOD:
+- .nm
+
+OPENTUNNEL:
+- .tnl
+
+SLIPNET:
+- .slipnet
+
+TLS:
+- .tls
+
+LINKLAYER:
+- .lnk
+
+MINA:
+- .mina
+- .oc
+
+SANDOK:
+- .aura
+- .bcl
+- .bee
+- .btv
+- .ena
+- .vel
+- .eta
+- .fix
+- .glory
+- .marvs
+- .nur
+- .mdvpn
+- .md
+- .ost
+- .osv
+- .ry
+- .t20
+- .tik
+- .tsm
+- .tx
+- .ulti
+- .ultra
+- .vlx
+- .wolf
+- .mmt
+
+RENZ:
+- .tcx
+- .7net
+- .ihome
+- .xhypher
+- .izph
+- .osp
+- .bshield
+- .enz
+
+PRINCE:
+- .apnalite
+- .bdnet
+- .hxt
+- .4ulite
+- .fnf
+- .omanova
+- .ursa
+- .hsome
+
+STARK:
+- .stk
+
+ZIV:
+- .ziv
+
+WYR:
+- .wyr
+
+INT:
+- .int
+
+EUT:
+- .eut
+
+NOOBDEV:
+- .maya
+- .roy
+- .ar
+
+C. HTTP TWEAK text URI:
+- httptweak://
+
+D. Existing custom VPN URI schemes — preserve all of these:
+
+V2BOX:
+- v2box://locked=
+
+NETMOD:
+- nm-vmess://
+- nm-vless://
+- nm-dns://
+- nm-trojan://
+- nm-ssh://
+- nm-ssr://
+- nm-ss://
+- nm-xray-json://
+
+ARMOD:
+- ar-dns://
+- ar-vless://
+- ar-vmess://
+- ar-trojan://
+- ar-ssr://
+- ar-trojan-go://
+- ar-ssh://
+
+HOWDY:
+- howdy://
+- n7pr://
+- Mark://
+
+GENERIC VMESS / VLESS / TROJAN:
+- vmess://
+- vless://
+- trojan://
+
+XRAYPB:
+- pb-vmess://
+- pb-ss://
+- pb-socks://
+- pb-vless://
+- pb-trojan://
+
+ZIVPN:
+- zivpn://
+
+HAPP:
+- happ://
+- happ2://
+
+WYR / INT:
+- WYR,INT://
+
+EUT TUN:
+- eut-settings://
+
+ZOBA:
+- ZOBA://
+
+EC:
+- EC://
+
+SLIPNET-ENC:
+- slipnet-enc://
+
+DARK:
+- DARK:
+- darktunnel://
+
+SSC:
+- ssc://
+
+SANDOK:
+- aura://
+- bcl://
+- bee://
+- btv://
+- ena://
+- vel://
+- eta://
+- fix://
+- glory://
+- marvs://
+- nur://
+- mdvpn://
+- md://
+- ost://
+- osv://
+- ry://
+- t20://
+- tik://
+- tsm://
+- tx://
+- ulti://
+- ultra://
+- vlx://
+- wolf://
+- mmt://
+- mehaf://
+- deep://
+
+RENZ:
+- tcx://
+- tcxtunnelplus://
+- tunnelcoreplus://
+- 7net://
+- 7netvpn://
+- ihome://
+- ihomevpn://
+- xhypher://
+- xhyphertunnelpro://
+- izph://
+- izphvpnpro://
+- osp://
+- osptunnel://
+- bshield://
+- bshieldnet://
+- enz://
+- enztunnellite://
+
+NOOBDEV:
+- maya://
+- asl://
+- roy://
+- ar://
+- jez://
+
+SYLNET:
+- mludp://
+
+PRINCE:
+- apnalite://
+- apnavpn://
+- bdnet://
+- hxt://
+- 4ulite://
+- fnf://
+- omanova://
+- ursa://
+- hsome://
+- taj://
+- mxpro://
+- mxt://
+
+5. FORMAT REGISTRY AND AUTOMATIC DETECTION
+Create a database-backed registry for:
+- Display name.
+- Format family/application.
+- File extensions.
+- URI schemes.
+- Protocol/category.
+- Description.
+- Enabled/disabled status.
+- Whether file upload, text-link submission, or both are accepted.
+- Optional documentation/instructions.
+
+Prepopulate the registry with every extension and URI scheme in this specification. Do not omit entries. Avoid duplicate records where the same extension or scheme appears in more than one list; preserve its applicable associations.
+
+When a user selects a file or pastes text:
+1. Inspect the filename extension and, where safe, file signature/content.
+2. For text, detect known URI prefixes case-insensitively only where appropriate. Preserve the original case and exact submitted value.
+3. Match against the registry.
+4. Show detected format family, application, protocol, extension or scheme.
+5. Let the user confirm or correct metadata.
+6. If multiple links are present, detect each separately.
+7. If unknown, label it “Unknown format — awaiting review”; do not guess.
+8. Preserve the original file bytes and original text. Do not rewrite, normalize, truncate, or corrupt the configuration.
+9. Do not claim that a format is decoded or supported internally merely because its extension is recognized.
+
+Support multi-file uploads and multiple text links in one submission. Show a review list, allow removal of individual items, identify likely duplicates, and report success or failure per item.
+
+6. UPLOAD EXPERIENCE
+Provide two clear upload modes:
+- Upload a configuration file from device.
+- Paste a VPN configuration text/link.
+
+Support Android/iOS file pickers and desktop file selection/drag-and-drop.
+
+Upload form fields:
+- Configuration title.
+- Description.
+- Country.
+- Network provider.
+- VPN application/family.
+- Protocol.
+- Device compatibility.
+- File extension or URI scheme (auto-detected where possible).
+- Configuration file or text content.
+- Optional setup instructions.
+
+Show upload progress, cancellation, validation, size limits, clear errors, and success confirmation.
+
+All public user submissions must start as PENDING APPROVAL. Users cannot publish their own submissions directly.
+
+7. DECODE / INSPECTION FEATURE
+Provide a “Decode / Inspect Configuration” workflow only for formats that the application can genuinely parse or decode.
+
+Requirements:
+- Do not pretend that every proprietary format can be decrypted.
+- Implement format-specific decoders only when the format is documented and the implementation is lawful and technically reliable.
+- Do not bypass passwords, authentication, access controls, or encryption protections.
+- If a file is encrypted, proprietary, unsupported, or requires a password, explain this clearly and provide a safe status such as “Recognized format — decoder unavailable” or “Password required”.
+- Never silently alter source files.
+- Keep the original uploaded file unchanged.
+- Display parsed information only after successful decoding.
+- Redact credentials, passwords, private keys, tokens, and other secrets by default.
+- Do not expose extracted secrets in public listings or logs.
+- Allow the user to download their original file.
+- Do not execute imported configurations or automatically open custom URI schemes.
+
+8. USER ACCOUNTS
+Implement secure registration, login, logout, password reset, profile management, and optional Google login when configured.
+
+Users can:
+- Upload files and text links.
+- View their own submissions and statuses.
+- Edit eligible pending submissions.
+- Delete their own submissions.
+- View download history and notifications.
+- Report broken or inappropriate configurations.
+
+Users must not access administrator features or other users' private data.
+
+9. ADMIN BUTTON AND ONE-TIME INITIAL ADMIN SETUP
+Add a visible Admin button that opens a secure admin login page.
+
+Only the authorized project owner can initialize the first Super Administrator using a server-validated, one-time setup token or equivalent secure bootstrap procedure.
+
+Requirements:
+- Never expose setup tokens or service-role keys in frontend code.
+- Perform initialization on the server.
+- Make the first-admin operation atomic and resistant to race conditions.
+- Permanently disable public admin registration after initialization.
+- Additional administrators can only be invited or assigned by an existing authorized administrator.
+- Enforce roles server-side on every protected action.
+- Never trust client-submitted role names or frontend-only checks.
+
+Roles:
+- Super Administrator.
+- Administrator.
+- Moderator.
+
+10. COMPLETE ADMIN DASHBOARD
+Provide real, functional controls for:
+
+Dashboard overview:
+- Total users.
+- Total submissions.
+- Approved, pending, rejected, and removed submissions.
+- Downloads.
+- Storage usage.
+- Recent activity.
+
+Configuration moderation:
+- View, search, filter, approve, reject, request changes, edit metadata, replace, unpublish, verify, and delete submissions.
+- View uploader and submission history.
+- Manage reports.
+
+Format registry:
+- Add, edit, enable, disable, and remove file extensions and URI schemes.
+- Assign format families and applications.
+- Control which formats accept files, text links, or both.
+- Add new formats without editing frontend source code.
+
+User management:
+- Search and view users.
+- Suspend/reactivate accounts.
+- Restrict upload privileges.
+- Review upload history.
+- Delete accounts where appropriate.
+
+Administration:
+- Invite administrators.
+- Assign roles.
+- Revoke administrator privileges.
+- Record administrative activity.
+
+Platform settings:
+- Logo, site name, description.
+- Upload limits and allowed formats.
+- Approval settings.
+- Countries, networks, devices, applications.
+- Maintenance mode.
+- Announcements and social links.
+
+11. PUBLIC CONFIGURATION DIRECTORY
+Show only approved and published configurations.
+
+Filters:
+- Country.
+- Network.
+- Application/family.
+- Protocol.
+- Device.
+- File extension.
+- URI scheme.
+- Verification status.
+
+Sort:
+- Newest.
+- Most downloaded.
+- Recently updated.
+- Alphabetical.
+
+Configuration cards show title, application, format, country, network, device, upload date, file size where applicable, verification state, and real download count.
+
+12. CONFIGURATION DETAILS
+Each approved configuration has a detail page with description, application, protocol, scheme/extension, country, network, compatibility, size, upload/update dates, verification state, instructions, and related configurations.
+
+Actions:
+- Download original file.
+- Copy text link/configuration.
+- Report configuration.
+
+For text submissions, provide a copy action and optional .txt download. Preserve the original submitted text exactly.
+
+13. DOWNLOAD SYSTEM
+Allow public downloads of approved configurations unless an administrator changes the setting.
+
+- Preserve original filenames and bytes.
+- Use private storage and short-lived signed URLs or secure download endpoints as appropriate.
+- Record download events without exposing private data.
+- Prevent access to pending, rejected, deleted, or private submissions.
+- Do not automatically open custom URI schemes.
+
+14. REPORTING AND NOTIFICATIONS
+Users can report broken files, incorrect metadata, malicious content, spam, copyright concerns, and other issues.
+
+Provide in-app notifications for approval, rejection, requests for changes, removal, report responses, and announcements.
+
+15. BACKEND AND DATABASE
+Use the existing backend if it is sound; otherwise integrate Supabase carefully.
+
+If using Supabase:
+- Authentication.
+- PostgreSQL.
+- Storage.
+- Row Level Security.
+- Secure server-side functions.
+
+Suggested tables:
+- profiles
+- configurations
+- configuration_files
+- configuration_text
+- format_registry
+- vpn_applications
+- protocols
+- countries
+- network_providers
+- supported_devices
+- downloads
+- administrator_roles
+- administrator_invitations
+- activity_logs
+- platform_settings
+- announcements
+- reports
+- notifications
+
+Use appropriate relationships, constraints, indexes, timestamps, and migrations. Enable RLS on all relevant tables. Users may manage only their permitted records. Only authorized administrators can moderate other users' content. Never expose Supabase service-role credentials in browser code.
+
+16. SECURITY AND CONTENT HANDLING
+Treat every uploaded file and text link as untrusted.
+- Validate actual content where possible, not only the filename.
+- Enforce file-size limits and rate limits.
+- Scan uploads for malware using an appropriate scanning service if available.
+- Store uploads outside executable/public web roots.
+- Never execute uploaded files.
+- Escape displayed text and prevent XSS.
+- Restrict accepted custom schemes to the registry.
+- Keep credentials and secrets private.
+- Redact sensitive values from previews and logs.
+- Provide abuse reporting and moderation.
+- Respect copyright and applicable network/provider terms.
+- Do not claim that a VPN configuration provides free or unlimited internet unless verified and permitted by the relevant provider.
+
+17. TESTING AND ACCEPTANCE CRITERIA
+Test all of the following:
+- Existing website features remain functional.
+- Project builds from a clean GitHub clone.
+- No missing imports or files.
+- No case-sensitive path failures.
+- Lockfile and package manifest agree.
+- All environment variables are documented.
+- All database migrations are included.
+- File uploads work on Android, iPhone, and desktop.
+- Every listed extension is present in the format registry.
+- Every listed URI scheme is present in the format registry.
+- Text links are detected correctly.
+- Multiple submissions work.
+- Original file bytes and text are preserved.
+- Unknown formats are labelled correctly.
+- Unsupported encrypted formats are not falsely claimed to be decoded.
+- Pending submissions are not publicly downloadable.
+- Users cannot approve their own uploads.
+- Users cannot modify other users' records.
+- One-time administrator setup is secure and cannot be repeated.
+- Admin moderation and role permissions work server-side.
+- Downloads and copy actions work.
+- Search and filters work.
+- Direct route navigation and refresh work after deployment.
+- No fake statistics, dead buttons, placeholder pages, or mock backend operations remain.
+
+18. REQUIRED DELIVERY
+Before declaring the project finished:
+1. Provide a summary of the original project audit.
+2. List the build and dependency problems found.
+3. List the repairs made.
+4. List implemented features.
+5. List any features that still require external credentials or services.
+6. Provide the exact commands to install dependencies, run locally, test, and build for production.
+7. Confirm whether a clean GitHub build was actually tested.
+8. Document required environment variables using an example file with placeholders only.
+9. Ensure all source code, migrations, assets, and configuration files are committed to the project.
+10. Never claim a successful build unless the actual build command completes successfully.
+
+FINAL INSTRUCTION
+Build KING AMIGO VPNS as a complete, secure, professional VPN configuration platform. First audit and repair the existing project foundation and GitHub build compatibility; only then implement the requested features. Preserve working functionality and branding. Include every format and URI scheme listed in this prompt. Build real backend functionality, test it, and report honestly what passed and what remains.
