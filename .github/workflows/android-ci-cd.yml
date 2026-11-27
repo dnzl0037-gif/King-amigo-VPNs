@@ -29,6 +29,16 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
+      - name: Ensure Android SDK licenses and platform 36.1
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          if [ -n "$SDK_ROOT" ] && [ -x "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" ]; then
+            yes | "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
+            if [ ! -d "$SDK_ROOT/platforms/android-36.1" ]; then
+              "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36.1" "build-tools;36.0.0"
+            fi
+          fi
+
       - name: Provision debug keystore for signingConfig
         run: |
           if [ ! -f debug.keystore ]; then
@@ -56,10 +66,10 @@ jobs:
           gradle-version: '9.3.1'
 
       - name: Run unit and Robolectric tests
-        run: gradle :app:testDebugUnitTest --no-daemon
+        run: gradle :app:testDebugUnitTest --no-daemon --stacktrace
 
       - name: Run Android Lint
-        run: gradle :app:lintDebug --no-daemon
+        run: gradle :app:lintDebug --no-daemon --stacktrace
 
       - name: Upload test & lint reports
         if: always()
@@ -111,6 +121,16 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
+      - name: Ensure Android SDK licenses and platform 36.1
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          if [ -n "$SDK_ROOT" ] && [ -x "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" ]; then
+            yes | "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
+            if [ ! -d "$SDK_ROOT/platforms/android-36.1" ]; then
+              "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36.1" "build-tools;36.0.0"
+            fi
+          fi
+
       - name: Provision debug keystore
         run: |
           if [ ! -f debug.keystore ]; then
@@ -138,7 +158,7 @@ jobs:
           gradle-version: '9.3.1'
 
       - name: Assemble Debug APK
-        run: gradle :app:assembleDebug --no-daemon
+        run: gradle :app:assembleDebug --no-daemon --stacktrace
 
       - name: Upload Debug APK artifact
         uses: actions/upload-artifact@v4
@@ -181,6 +201,17 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
+      - name: Ensure Android SDK licenses and platform 36.1
+        if: steps.check-secrets.outputs.has_release_keystore == 'true'
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          if [ -n "$SDK_ROOT" ] && [ -x "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" ]; then
+            yes | "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
+            if [ ! -d "$SDK_ROOT/platforms/android-36.1" ]; then
+              "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36.1" "build-tools;36.0.0"
+            fi
+          fi
+
       - name: Provision debug keystore
         run: |
           if [ ! -f debug.keystore ]; then
@@ -217,7 +248,7 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           echo "$UPLOAD_KEYSTORE_BASE64" | base64 -d > "$KEYSTORE_PATH"
-          gradle :app:assembleRelease :app:bundleRelease --no-daemon
+          gradle :app:assembleRelease :app:bundleRelease --no-daemon --stacktrace
 
       - name: Upload signed Release artifacts
         if: steps.check-secrets.outputs.has_release_keystore == 'true'

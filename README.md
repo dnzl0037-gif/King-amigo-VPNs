@@ -27,7 +27,7 @@ gradle :app:lintDebug
 # Build Debug APK
 gradle :app:assembleDebug
 
-# Run Firestore Security Rules tests (requires Node 20 + Firebase CLI + @firebase/rules-unit-testing)
+# Run Firestore Security Rules tests (requires JDK 21 + Node 22 + Firebase CLI + @firebase/rules-unit-testing)
 firebase emulators:exec --only firestore --project demo-no-project "node --test firestore.test.js"
 ```
 
