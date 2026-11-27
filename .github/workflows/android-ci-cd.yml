@@ -43,8 +43,12 @@ jobs:
           fi
 
       - name: Restore optional google-services.json from secret
-        if: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 != '' }}
-        run: echo "${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}" | base64 -d > app/google-services.json
+        env:
+          GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON_BASE64" ]; then
+            echo "$GOOGLE_SERVICES_JSON_BASE64" | base64 -d > app/google-services.json
+          fi
 
       - name: Set up Gradle 9.3.1
         uses: gradle/actions/setup-gradle@v4
@@ -121,8 +125,12 @@ jobs:
           fi
 
       - name: Restore optional google-services.json from secret
-        if: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 != '' }}
-        run: echo "${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}" | base64 -d > app/google-services.json
+        env:
+          GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON_BASE64" ]; then
+            echo "$GOOGLE_SERVICES_JSON_BASE64" | base64 -d > app/google-services.json
+          fi
 
       - name: Set up Gradle 9.3.1
         uses: gradle/actions/setup-gradle@v4
@@ -143,12 +151,29 @@ jobs:
     runs-on: ubuntu-latest
     needs: [ build-debug-apk ]
     if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch')
-    env:
-      HAS_RELEASE_KEYSTORE: ${{ secrets.UPLOAD_KEYSTORE_BASE64 != '' && secrets.STORE_PASSWORD != '' && secrets.KEY_PASSWORD != '' }}
-      HAS_FIREBASE_AUTH: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON != '' || secrets.FIREBASE_TOKEN != '' }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Check deployment secrets availability
+        id: check-secrets
+        env:
+          UPLOAD_KEYSTORE_BASE64: ${{ secrets.UPLOAD_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+        run: |
+          if [ -n "$UPLOAD_KEYSTORE_BASE64" ] && [ -n "$STORE_PASSWORD" ] && [ -n "$KEY_PASSWORD" ]; then
+            echo "has_release_keystore=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_release_keystore=false" >> "$GITHUB_OUTPUT"
+          fi
+          if [ -n "$FIREBASE_SERVICE_ACCOUNT_JSON" ] || [ -n "$FIREBASE_TOKEN" ]; then
+            echo "has_firebase_auth=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_firebase_auth=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -170,27 +195,32 @@ jobs:
           fi
 
       - name: Restore optional google-services.json from secret
-        if: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 != '' }}
-        run: echo "${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}" | base64 -d > app/google-services.json
+        env:
+          GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON_BASE64" ]; then
+            echo "$GOOGLE_SERVICES_JSON_BASE64" | base64 -d > app/google-services.json
+          fi
 
       - name: Set up Gradle 9.3.1
-        if: env.HAS_RELEASE_KEYSTORE == 'true'
+        if: steps.check-secrets.outputs.has_release_keystore == 'true'
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.3.1'
 
       - name: Build signed Release APK and AAB
-        if: env.HAS_RELEASE_KEYSTORE == 'true'
+        if: steps.check-secrets.outputs.has_release_keystore == 'true'
         env:
           KEYSTORE_PATH: ${{ github.workspace }}/my-upload-key.jks
+          UPLOAD_KEYSTORE_BASE64: ${{ secrets.UPLOAD_KEYSTORE_BASE64 }}
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          echo "${{ secrets.UPLOAD_KEYSTORE_BASE64 }}" | base64 -d > "$KEYSTORE_PATH"
+          echo "$UPLOAD_KEYSTORE_BASE64" | base64 -d > "$KEYSTORE_PATH"
           gradle :app:assembleRelease :app:bundleRelease --no-daemon
 
       - name: Upload signed Release artifacts
-        if: env.HAS_RELEASE_KEYSTORE == 'true'
+        if: steps.check-secrets.outputs.has_release_keystore == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: king-amigo-vpns-release-artifacts
@@ -199,7 +229,7 @@ jobs:
             app/build/outputs/bundle/release/*.aab
 
       - name: Publish GitHub Release on version tags
-        if: env.HAS_RELEASE_KEYSTORE == 'true' && startsWith(github.ref, 'refs/tags/v')
+        if: steps.check-secrets.outputs.has_release_keystore == 'true' && startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           files: |
@@ -208,19 +238,25 @@ jobs:
           generate_release_notes: true
 
       - name: Deploy Firestore security rules
-        if: env.HAS_FIREBASE_AUTH == 'true'
+        if: steps.check-secrets.outputs.has_firebase_auth == 'true'
         env:
           FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+          FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
         run: |
           npm install -g firebase-tools
-          if [ -n "${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}" ]; then
-            echo '${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}' > /tmp/gcp-sa.json
+          if [ -n "$FIREBASE_SERVICE_ACCOUNT_JSON" ]; then
+            printf '%s' "$FIREBASE_SERVICE_ACCOUNT_JSON" > /tmp/gcp-sa.json
             export GOOGLE_APPLICATION_CREDENTIALS=/tmp/gcp-sa.json
           fi
-          firebase deploy --only firestore:rules --project "${{ secrets.FIREBASE_PROJECT_ID || 'gen-lang-client-0678927405' }}" --non-interactive
+          PROJECT_ID="${FIREBASE_PROJECT_ID:-gen-lang-client-0678927405}"
+          firebase deploy --only firestore:rules --project "$PROJECT_ID" --non-interactive
 
       - name: Summarize deployment prerequisites if secrets are not configured
-        if: env.HAS_RELEASE_KEYSTORE != 'true' || env.HAS_FIREBASE_AUTH != 'true'
+        if: steps.check-secrets.outputs.has_release_keystore != 'true' || steps.check-secrets.outputs.has_firebase_auth != 'true'
+        env:
+          HAS_RELEASE_KEYSTORE: ${{ steps.check-secrets.outputs.has_release_keystore }}
+          HAS_FIREBASE_AUTH: ${{ steps.check-secrets.outputs.has_firebase_auth }}
         run: |
           {
             echo "### Deployment Summary"
