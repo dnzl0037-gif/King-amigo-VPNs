@@ -151,6 +151,13 @@ jobs:
           if [ -n "$GOOGLE_SERVICES_JSON_BASE64" ]; then
             echo "$GOOGLE_SERVICES_JSON_BASE64" | base64 -d > app/google-services.json
           fi
+          if [ ! -f app/google-services.json ]; then
+            {
+              echo "### Firebase Configuration Notice"
+              echo "- \`app/google-services.json\` was not found and \`GOOGLE_SERVICES_JSON_BASE64\` secret is not set."
+              echo "- The built APK will launch in **Offline Mode** (Config Inspector & Format Registry) until \`app/google-services.json\` or \`GOOGLE_SERVICES_JSON_BASE64\` is provided."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - name: Set up Gradle 9.3.1
         uses: gradle/actions/setup-gradle@v4

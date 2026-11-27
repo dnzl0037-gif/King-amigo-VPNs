@@ -17,6 +17,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
+import com.google.firebase.FirebaseApp
+import com.google.firebase.FirebaseOptions
+import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
@@ -26,6 +31,60 @@ class ExampleRobolectricTest {
 
     @get:Rule
     val composeTestRule = createComposeRule()
+
+    @Test
+    fun `main activity launches safely without crashing`() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
+        composeTestRule.waitForIdle()
+        val activity = controller.get()
+        assertTrue(!activity.isFinishing)
+        if (FirebaseApp.getApps(context).isNotEmpty()) {
+            composeTestRule.onNodeWithText("KING AMIGO VPNS").assertIsDisplayed()
+            composeTestRule.onNodeWithTag("google_sign_in_button").performScrollTo().assertIsDisplayed()
+        } else {
+            composeTestRule.onNodeWithTag("offline_firebase_notice").assertIsDisplayed()
+        }
+    }
+
+    @Test
+    fun `offline setup screen renders notice and decodes configs locally`() {
+        composeTestRule.setContent {
+            KingAmigoTheme {
+                com.example.ui.screens.OfflineSetupScreen(onRetryFirebaseInit = {})
+            }
+        }
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("offline_firebase_notice").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("offline_inspector_input")
+            .performTextInput("vless://11111111-1111-1111-1111-111111111111@vpn.example.com:443#TestNode")
+        composeTestRule.onNodeWithTag("offline_inspect_button").performScrollTo().performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("offline_result_card").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("vpn.example.com").assertIsDisplayed()
+    }
+
+    @Test
+    fun `main activity launches auth screen cleanly when firebase is initialized`() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        if (FirebaseApp.getApps(context).isEmpty()) {
+            FirebaseApp.initializeApp(
+                context,
+                FirebaseOptions.Builder()
+                    .setApplicationId("1:321939409654:android:e2ff0cdea0c87f6af77ad7")
+                    .setApiKey("AIzaSyTestKeyForRobolectricVerificationOnly")
+                    .setProjectId("gen-lang-client-0678927405")
+                    .build()
+            )
+        }
+
+        val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
+        composeTestRule.waitForIdle()
+        val activity = controller.get()
+        assertTrue(!activity.isFinishing)
+        composeTestRule.onNodeWithText("KING AMIGO VPNS").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("google_sign_in_button").performScrollTo().assertIsDisplayed()
+    }
 
     @Test
     fun `read string from context matches King Amigo VPNs`() {

@@ -74,10 +74,12 @@ import com.example.ui.screens.ConfigurationDetailScreen
 import com.example.ui.screens.ConfigurationsScreen
 import com.example.ui.screens.FormatsAndAppsScreen
 import com.example.ui.screens.HomeScreen
+import com.example.ui.screens.OfflineSetupScreen
 import com.example.ui.screens.UploadScreen
 import com.example.ui.theme.KingAmigoTheme
 import com.example.ui.viewmodel.KingAmigoViewModel
 import com.google.firebase.Firebase
+import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.auth
 import com.google.firebase.firestore.FirebaseFirestore
@@ -108,6 +110,9 @@ private val TOP_NAV_ITEMS = listOf(
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (FirebaseApp.getApps(this).isEmpty()) {
+            runCatching { FirebaseApp.initializeApp(this) }
+        }
         enableEdgeToEdge()
         setContent {
             KingAmigoTheme {
@@ -119,19 +124,38 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun AppNavigation() {
-    var currentUser by remember { mutableStateOf(Firebase.auth.currentUser) }
+    val context = LocalContext.current
+    var isFirebaseReady by remember {
+        mutableStateOf(
+            FirebaseApp.getApps(context).isNotEmpty() ||
+                runCatching { FirebaseApp.initializeApp(context) != null }.getOrDefault(false)
+        )
+    }
 
-    DisposableEffect(Unit) {
+    if (!isFirebaseReady) {
+        OfflineSetupScreen(
+            onRetryFirebaseInit = {
+                isFirebaseReady = FirebaseApp.getApps(context).isNotEmpty() ||
+                    runCatching { FirebaseApp.initializeApp(context) != null }.getOrDefault(false)
+            }
+        )
+        return
+    }
+
+    val firebaseAuth = remember { Firebase.auth }
+    var currentUser by remember { mutableStateOf(firebaseAuth.currentUser) }
+
+    DisposableEffect(firebaseAuth) {
         val listener = FirebaseAuth.AuthStateListener { auth ->
             currentUser = auth.currentUser
         }
-        Firebase.auth.addAuthStateListener(listener)
-        onDispose { Firebase.auth.removeAuthStateListener(listener) }
+        firebaseAuth.addAuthStateListener(listener)
+        onDispose { firebaseAuth.removeAuthStateListener(listener) }
     }
 
     val user = currentUser
     if (user == null) {
-        AuthScreen(onAuthSuccess = { currentUser = Firebase.auth.currentUser })
+        AuthScreen(onAuthSuccess = { currentUser = firebaseAuth.currentUser })
     } else {
         val uid = user.uid
         val email = user.email.orEmpty()
